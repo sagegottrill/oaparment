@@ -1,4 +1,4 @@
-import type { ClosedRange } from "@/lib/closed-dates";
+import { withCodeClosedRanges, type ClosedRange } from "@/lib/closed-dates";
 import type { ClosedDate } from "@/lib/supabase/types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,13 +12,13 @@ export function toClosedRanges(
   }));
 }
 
-/** Guest-facing blocked dates. Returns no blocks when the table is missing or unreadable. */
+/** Guest-facing blocked dates. Code blocks always apply; database blocks are added when readable. */
 export async function getClosedRanges(): Promise<ClosedRange[]> {
   try {
     const supabase = await createClient();
     const { data } = await supabase.from("closed_dates").select("start_date, end_date, reason");
-    return toClosedRanges(data);
+    return withCodeClosedRanges(toClosedRanges(data));
   } catch {
-    return [];
+    return withCodeClosedRanges([]);
   }
 }

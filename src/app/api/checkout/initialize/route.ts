@@ -5,7 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import { assertStayAvailable, assertSuitesBookable, loadCheckoutSuite } from "@/lib/checkout-suite";
 import { initializeFlutterwavePayment } from "@/lib/flutterwave";
 import { cautionFeeForStay, lastNightFromCheckout, nightsBetween } from "@/lib/suites";
-import { closedNightsForStay, closedStayMessage } from "@/lib/closed-dates";
+import {
+  closedNightsForStay,
+  closedStayMessage,
+  withCodeClosedRanges,
+} from "@/lib/closed-dates";
 import { toClosedRanges } from "@/lib/closed-dates-server";
 import {
   KYC_BUCKET,
@@ -122,7 +126,11 @@ export async function POST(request: Request) {
       .from("closed_dates")
       .select("start_date, end_date, reason");
     const closedMessage = closedStayMessage(
-      closedNightsForStay(checkIn, lastNightFromCheckout(checkOut), toClosedRanges(closedRows))
+      closedNightsForStay(
+        checkIn,
+        lastNightFromCheckout(checkOut),
+        withCodeClosedRanges(toClosedRanges(closedRows))
+      )
     );
     if (closedMessage) {
       return NextResponse.json({ error: closedMessage }, { status: 409 });

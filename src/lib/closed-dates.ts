@@ -12,6 +12,19 @@ export type ClosedNight = {
   reason: string;
 };
 
+/**
+ * Nights closed by hand in the code. The admin screen adds more from the
+ * database, but these always apply — even before the table exists.
+ */
+export const CODE_CLOSED_RANGES: ClosedRange[] = [
+  { start: "2026-12-22", end: "2026-12-23", reason: "Closed — not available" },
+];
+
+/** Code blocks plus database blocks. The same night twice is harmless. */
+export function withCodeClosedRanges(ranges: ClosedRange[]): ClosedRange[] {
+  return [...CODE_CLOSED_RANGES, ...ranges];
+}
+
 export function closedRangeFor(night: string, ranges: ClosedRange[]): ClosedRange | null {
   return ranges.find((range) => night >= range.start && night <= range.end) ?? null;
 }
