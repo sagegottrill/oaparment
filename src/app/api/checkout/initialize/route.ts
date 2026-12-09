@@ -4,7 +4,9 @@ import { getAppUrl, getFlutterwaveLogoUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { assertStayAvailable, assertSuitesBookable, loadCheckoutSuite } from "@/lib/checkout-suite";
 import { initializeFlutterwavePayment } from "@/lib/flutterwave";
-import { cautionFeeForStay, nightsBetween } from "@/lib/suites";
+import { cautionFeeForStay, lastNightFromCheckout, nightsBetween } from "@/lib/suites";
+import { closedNightsForStay, closedStayMessage } from "@/lib/closed-dates";
+import { toClosedRanges } from "@/lib/closed-dates-server";
 import {
   KYC_BUCKET,
   KYC_ID_TYPES,
@@ -114,6 +116,16 @@ export async function POST(request: Request) {
     }
     if (!guestName || !guestEmail || !guestPhone) {
       return NextResponse.json({ error: "Guest name, email, and phone are required." }, { status: 400 });
+    }
+
+    const { data: closedRows } = await admin
+      .from("closed_dates")
+      .select("start_date, end_date, reason");
+    const closedMessage = closedStayMessage(
+      closedNightsForStay(checkIn, lastNightFromCheckout(checkOut), toClosedRanges(closedRows))
+    );
+    if (closedMessage) {
+      return NextResponse.json({ error: closedMessage }, { status: 409 });
     }
     if (adults + children > suite.maxGuests * rooms) {
       return NextResponse.json(

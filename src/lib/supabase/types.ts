@@ -4,6 +4,14 @@ export type PaymentStatus = "unpaid" | "pending" | "paid" | "failed" | "refunded
 export type KycIdType = "nin" | "passport" | "drivers_licence";
 export type KycStatus = "pending" | "approved" | "rejected";
 
+export type ClosedDate = {
+  id: string;
+  start_date: string;
+  end_date: string;
+  reason: string;
+  created_at: string;
+};
+
 export type Profile = {
   id: string;
   full_name: string | null;
@@ -113,6 +121,18 @@ export type Database = {
           updated_at?: string;
         };
         Update: Partial<KycSubmission>;
+        Relationships: [];
+      };
+      closed_dates: {
+        Row: ClosedDate;
+        Insert: {
+          id?: string;
+          start_date: string;
+          end_date: string;
+          reason?: string;
+          created_at?: string;
+        };
+        Update: Partial<ClosedDate>;
         Relationships: [];
       };
       bookings: {

@@ -13,6 +13,11 @@ import {
   suites,
   type SuiteProduct,
 } from "@/lib/suites";
+import {
+  closedNightsForStay,
+  closedStayMessage,
+  type ClosedRange,
+} from "@/lib/closed-dates";
 
 type SuiteChoice = "unit-a" | "unit-b" | "both";
 
@@ -83,23 +88,28 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
   const [error, setError] = useState("");
   const [hydratedFromUrl, setHydratedFromUrl] = useState(false);
   const [availability, setAvailability] = useState<Availability | null>(null);
+  const [closedRanges, setClosedRanges] = useState<ClosedRange[]>([]);
 
   const { suite, rooms, label, maxGuests } = resolveChoice(choice);
   const nights = nightsThroughLastNight(checkIn, lastNight);
   const checkOut = checkoutFromLastNight(lastNight);
+  const closedMessage = closedStayMessage(
+    closedNightsForStay(checkIn, lastNight, closedRanges)
+  );
   const guestCount = adults + children;
   const stayTotal = suite.pricePerNight * Math.max(nights, 1) * rooms;
   const cautionTotal = cautionFeeForStay(suite.cautionFee);
   const grandTotal = stayTotal + cautionTotal;
-  const canContinue = nights >= 1 && guestCount >= 1 && guestCount <= maxGuests;
+  const canContinue = nights >= 1 && guestCount >= 1 && guestCount <= maxGuests && !closedMessage;
 
   useEffect(() => {
     let cancelled = false;
     void fetch("/api/suites/availability")
       .then((response) => response.json())
-      .then((payload: { availability?: Availability }) => {
+      .then((payload: { availability?: Availability; closedRanges?: ClosedRange[] }) => {
         if (cancelled || !payload.availability) return;
         setAvailability(payload.availability);
+        setClosedRanges(payload.closedRanges ?? []);
       })
       .catch(() => {
         if (!cancelled) setAvailability({ "unit-a": true, "unit-b": true });
@@ -188,6 +198,10 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
   }
 
   function continueToCheckout() {
+    if (closedMessage) {
+      setError(closedMessage);
+      return;
+    }
     if (availability) {
       const bookable =
         choice === "both"
@@ -318,6 +332,8 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
                   />
                 </label>
               </div>
+
+              {closedMessage ? <p className="form-error">{closedMessage}</p> : null}
 
               <div className="booking-stepper-card">
                 <div className="booking-stepper-row">

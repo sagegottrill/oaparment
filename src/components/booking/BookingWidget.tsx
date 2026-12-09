@@ -10,6 +10,11 @@ import {
   nightsThroughLastNight,
   type SuiteProduct,
 } from "@/lib/suites";
+import {
+  closedNightsForStay,
+  closedStayMessage,
+  type ClosedRange,
+} from "@/lib/closed-dates";
 
 function toInputDate(date: Date) {
   const year = date.getFullYear();
@@ -28,6 +33,7 @@ export default function BookingWidget({ suite }: { suite: SuiteProduct }) {
   const [error, setError] = useState("");
   const [maxRooms, setMaxRooms] = useState(1);
   const [suiteBookable, setSuiteBookable] = useState(true);
+  const [closedRanges, setClosedRanges] = useState<ClosedRange[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,8 +43,10 @@ export default function BookingWidget({ suite }: { suite: SuiteProduct }) {
         (payload: {
           availability?: { "unit-a": boolean; "unit-b": boolean };
           both?: boolean;
+          closedRanges?: ClosedRange[];
         }) => {
           if (cancelled || !payload.availability) return;
+          setClosedRanges(payload.closedRanges ?? []);
           const thisActive =
             suite.id === "unit-a" || suite.id === "unit-b"
               ? payload.availability[suite.id]
@@ -61,13 +69,20 @@ export default function BookingWidget({ suite }: { suite: SuiteProduct }) {
 
   const nights = nightsThroughLastNight(checkIn, lastNight);
   const checkOut = checkoutFromLastNight(lastNight);
+  const closedMessage = closedStayMessage(
+    closedNightsForStay(checkIn, lastNight, closedRanges)
+  );
   const maxGuestsAllowed = suite.maxGuests * rooms;
   const guestCount = adults + children;
   const stayTotal = suite.pricePerNight * Math.max(nights, 1) * rooms;
   const cautionTotal = cautionFeeForStay(suite.cautionFee);
   const grandTotal = stayTotal + cautionTotal;
   const canContinue =
-    suiteBookable && nights >= 1 && guestCount >= 1 && guestCount <= maxGuestsAllowed;
+    suiteBookable &&
+    nights >= 1 &&
+    guestCount >= 1 &&
+    guestCount <= maxGuestsAllowed &&
+    !closedMessage;
 
   function bump(
     setter: (value: number) => void,
@@ -84,6 +99,7 @@ export default function BookingWidget({ suite }: { suite: SuiteProduct }) {
     if (!canContinue) {
       event.preventDefault();
       if (!suiteBookable) setError("This suite is currently unavailable.");
+      else if (closedMessage) setError(closedMessage);
       else if (nights < 1) setError("Choose a last night on or after check-in.");
       else if (guestCount > maxGuestsAllowed) {
         setError(`With ${rooms} suite(s), you can host up to ${maxGuestsAllowed} guests.`);
@@ -152,6 +168,8 @@ export default function BookingWidget({ suite }: { suite: SuiteProduct }) {
           />
         </label>
       </div>
+
+      {closedMessage ? <p className="form-error">{closedMessage}</p> : null}
 
       <div className="booking-guests">
         <h4>Suites & guests</h4>

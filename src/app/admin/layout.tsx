@@ -10,6 +10,7 @@ const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/kyc", label: "KYC / IDs" },
   { href: "/admin/rooms", label: "Rooms" },
+  { href: "/admin/blocked-dates", label: "Blocked dates" },
   { href: "/admin/bookings", label: "Bookings" },
 ];
 
