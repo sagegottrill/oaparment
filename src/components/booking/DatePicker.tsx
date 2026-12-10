@@ -186,7 +186,7 @@ export default function DatePicker({
             })}
           </div>
 
-          <p className="date-picker-note">Greyed days are closed or already gone.</p>
+          <p className="date-picker-note">Greyed days are fully booked or already gone.</p>
         </div>
       ) : null}
     </div>

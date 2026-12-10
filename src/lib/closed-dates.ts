@@ -17,7 +17,7 @@ export type ClosedNight = {
  * database, but these always apply — even before the table exists.
  */
 export const CODE_CLOSED_RANGES: ClosedRange[] = [
-  { start: "2026-12-22", end: "2026-12-23", reason: "Closed — not available" },
+  { start: "2026-12-22", end: "2026-12-23", reason: "Fully booked" },
 ];
 
 /** Code blocks plus database blocks. Each range appears once; the code block wins. */
@@ -72,5 +72,5 @@ export function formatClosedNight(value: string) {
 export function closedStayMessage(closed: ClosedNight[]): string | null {
   if (closed.length === 0) return null;
   const days = closed.map((item) => formatClosedNight(item.night)).join(", ");
-  return `We are closed on ${days}. Please choose other dates.`;
+  return `We are fully booked on ${days}. Please choose other dates.`;
 }
