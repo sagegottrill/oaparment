@@ -106,7 +106,7 @@ export default function SuiteProductView({
                 </div>
               }
             >
-              <BookingPanel initialSuite={suite} embedded />
+              <BookingPanel key={suite.id} initialSuite={suite} embedded />
             </Suspense>
           ) : (
             <div className="booking-panel is-embedded">
@@ -132,7 +132,7 @@ export default function SuiteProductView({
               </button>
             </div>
             <Suspense fallback={<p>Loading booking…</p>}>
-              <BookingPanel initialSuite={suite} embedded />
+              <BookingPanel key={suite.id} initialSuite={suite} embedded />
             </Suspense>
           </div>
         </div>

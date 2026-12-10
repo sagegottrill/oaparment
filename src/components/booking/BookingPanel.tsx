@@ -73,21 +73,67 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
   const searchParams = useSearchParams();
   const today = useMemo(() => toInputDate(new Date()), []);
 
+  // Read the query string once, so the first render already has the guest's
+  // choice instead of patching it in an effect afterwards.
+  const urlState = useMemo(() => {
+    if (embedded) return null;
+
+    const suiteParam = searchParams.get("suite");
+    const roomsParam = Number(searchParams.get("rooms") ?? 1);
+    const checkInParam = searchParams.get("checkIn");
+    const checkOutParam = searchParams.get("checkOut");
+    const adultsParam = Number(searchParams.get("adults") ?? 0);
+    const childrenParam = Number(searchParams.get("children") ?? 0);
+
+    let urlChoice: SuiteChoice | null = null;
+    if (roomsParam >= 2 || suiteParam === "both") urlChoice = "both";
+    else if (suiteParam === "unit-b") urlChoice = "unit-b";
+    else if (suiteParam === "unit-a") urlChoice = "unit-a";
+
+    const nextCheckIn = checkInParam ?? today;
+    let nextLastNight = addCalendarDays(today, 1);
+    if (checkOutParam) {
+      const nextLast = lastNightFromCheckout(checkOutParam);
+      nextLastNight = nightsThroughLastNight(nextCheckIn, nextLast) < 1 ? nextCheckIn : nextLast;
+    } else if (checkInParam) {
+      nextLastNight = addCalendarDays(checkInParam, 1);
+    }
+
+    return {
+      choice: urlChoice,
+      checkIn: nextCheckIn,
+      lastNight: nextLastNight,
+      adults: adultsParam >= 1 ? adultsParam : 2,
+      children: searchParams.has("children") && childrenParam >= 0 ? childrenParam : 0,
+    };
+  }, [embedded, searchParams, today]);
+
   const [choice, setChoice] = useState<SuiteChoice>(() => {
+    if (urlState?.choice) return urlState.choice;
     if (initialSuite?.id === "unit-b") return "unit-b";
     if (initialSuite?.id === "unit-a") return "unit-a";
     return "unit-a";
   });
-  const [checkIn, setCheckIn] = useState(today);
-  const [lastNight, setLastNight] = useState(addCalendarDays(today, 1));
-  const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
+  const [checkIn, setCheckIn] = useState(urlState?.checkIn ?? today);
+  const [lastNight, setLastNight] = useState(urlState?.lastNight ?? addCalendarDays(today, 1));
+  const [adults, setAdults] = useState(urlState?.adults ?? 2);
+  const [children, setChildren] = useState(urlState?.children ?? 0);
   const [error, setError] = useState("");
-  const [hydratedFromUrl, setHydratedFromUrl] = useState(false);
   const [availability, setAvailability] = useState<Availability | null>(null);
   const [closedRanges, setClosedRanges] = useState<ClosedRange[]>([]);
 
-  const { suite, rooms, label, maxGuests } = resolveChoice(choice);
+  // When the chosen suite cannot be booked, show the first suite that can.
+  const activeChoice: SuiteChoice = useMemo(() => {
+    if (!availability) return choice;
+    const bookable =
+      choice === "both" ? availability["unit-a"] && availability["unit-b"] : availability[choice];
+    if (bookable) return choice;
+    if (availability["unit-a"]) return "unit-a";
+    if (availability["unit-b"]) return "unit-b";
+    return choice;
+  }, [availability, choice]);
+
+  const { suite, rooms, label, maxGuests } = resolveChoice(activeChoice);
   const nights = nightsThroughLastNight(checkIn, lastNight);
   const checkOut = checkoutFromLastNight(lastNight);
   const closedMessage = closedStayMessage(
@@ -115,50 +161,6 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (!availability) return;
-    const bookable =
-      choice === "both"
-        ? availability["unit-a"] && availability["unit-b"]
-        : availability[choice];
-    if (bookable) return;
-
-    if (availability["unit-a"]) setChoice("unit-a");
-    else if (availability["unit-b"]) setChoice("unit-b");
-  }, [availability, choice]);
-
-  useEffect(() => {
-    if (initialSuite?.id === "unit-a" || initialSuite?.id === "unit-b") {
-      setChoice(initialSuite.id);
-    }
-  }, [initialSuite?.id]);
-
-  useEffect(() => {
-    if (hydratedFromUrl || embedded) return;
-    const suiteParam = searchParams.get("suite");
-    const roomsParam = Number(searchParams.get("rooms") ?? 1);
-    const checkInParam = searchParams.get("checkIn");
-    const checkOutParam = searchParams.get("checkOut");
-    const adultsParam = Number(searchParams.get("adults") ?? 0);
-    const childrenParam = Number(searchParams.get("children") ?? 0);
-
-    if (roomsParam >= 2 || suiteParam === "both") setChoice("both");
-    else if (suiteParam === "unit-b") setChoice("unit-b");
-    else if (suiteParam === "unit-a") setChoice("unit-a");
-
-    if (checkInParam) setCheckIn(checkInParam);
-    if (checkOutParam) {
-      const nextIn = checkInParam ?? today;
-      const nextLast = lastNightFromCheckout(checkOutParam);
-      setLastNight(nightsThroughLastNight(nextIn, nextLast) < 1 ? nextIn : nextLast);
-    } else if (checkInParam) {
-      setLastNight(addCalendarDays(checkInParam, 1));
-    }
-    if (adultsParam >= 1) setAdults(adultsParam);
-    if (childrenParam >= 0 && searchParams.has("children")) setChildren(childrenParam);
-    setHydratedFromUrl(true);
-  }, [embedded, hydratedFromUrl, searchParams, today]);
 
   function bumpGuests(kind: "adults" | "children", delta: number) {
     if (kind === "adults") {
@@ -201,9 +203,9 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
     }
     if (availability) {
       const bookable =
-        choice === "both"
+        activeChoice === "both"
           ? availability["unit-a"] && availability["unit-b"]
-          : availability[choice];
+          : availability[activeChoice];
       if (!bookable) {
         setError("That suite is currently unavailable.");
         return;
@@ -216,7 +218,7 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
       return;
     }
 
-    const href = `/checkout?suite=${suite.id}&checkIn=${checkIn}&checkOut=${checkOut}&nights=${Math.max(nights, 1)}&rooms=${rooms}&adults=${adults}&children=${children}${choice === "both" ? "&both=1" : ""}`;
+          const href = `/checkout?suite=${suite.id}&checkIn=${checkIn}&checkOut=${checkOut}&nights=${Math.max(nights, 1)}&rooms=${rooms}&adults=${adults}&children=${children}${activeChoice === "both" ? "&both=1" : ""}`;
     router.push(href);
   }
 
@@ -273,7 +275,7 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
               <button
                 key={item.id}
                 type="button"
-                className={item.id === choice ? "booking-suite-option active" : "booking-suite-option"}
+                className={item.id === activeChoice ? "booking-suite-option active" : "booking-suite-option"}
                 onClick={() => selectChoice(item.id)}
               >
                 {embedded ? null : (
@@ -383,7 +385,7 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
 
             <div className="booking-summary-card">
               <p className="booking-summary-kicker">Stay summary</p>
-              <h3>{choice === "both" ? "Both premium suites" : suite.title}</h3>
+              <h3>{activeChoice === "both" ? "Both premium suites" : suite.title}</h3>
               <ul>
                 <li>
                   <span>Selection</span>
@@ -427,7 +429,7 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
                 Continue to secure checkout
               </button>
               <p className="booking-summary-note">Pay with Flutterwave · WhatsApp support available</p>
-              {embedded ? null : choice !== "both" ? (
+              {embedded ? null : activeChoice !== "both" ? (
                 <Link href={`/rooms/${suite.id}`} className="booking-suite-link">
                   View suite photos & details →
                 </Link>
