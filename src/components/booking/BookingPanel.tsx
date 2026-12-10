@@ -15,7 +15,9 @@ import {
 } from "@/lib/suites";
 import {
   closedNightsForStay,
+  closedRangeFor,
   closedStayMessage,
+  formatClosedNight,
   type ClosedRange,
 } from "@/lib/closed-dates";
 
@@ -304,6 +306,10 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
                     aria-label="Check-in date"
                     onChange={(event) => {
                       const nextIn = event.target.value || today;
+                      if (closedRangeFor(nextIn, closedRanges)) {
+                        setError(`We are closed on ${formatClosedNight(nextIn)}. Please choose other dates.`);
+                        return;
+                      }
                       setCheckIn(nextIn);
                       setError("");
                       if (nightsThroughLastNight(nextIn, lastNight) < 1) setLastNight(nextIn);
@@ -326,7 +332,12 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
                     min={checkIn}
                     aria-label="Last night in the suite"
                     onChange={(event) => {
-                      setLastNight(event.target.value || checkIn);
+                      const nextLast = event.target.value || checkIn;
+                      if (closedRangeFor(nextLast, closedRanges)) {
+                        setError(`We are closed on ${formatClosedNight(nextLast)}. Please choose other dates.`);
+                        return;
+                      }
+                      setLastNight(nextLast);
                       setError("");
                     }}
                   />

@@ -12,7 +12,9 @@ import {
 } from "@/lib/suites";
 import {
   closedNightsForStay,
+  closedRangeFor,
   closedStayMessage,
+  formatClosedNight,
   type ClosedRange,
 } from "@/lib/closed-dates";
 
@@ -142,6 +144,10 @@ export default function BookingWidget({ suite }: { suite: SuiteProduct }) {
             min={today}
             onChange={(event) => {
               const nextIn = event.target.value || today;
+              if (closedRangeFor(nextIn, closedRanges)) {
+                setError(`We are closed on ${formatClosedNight(nextIn)}. Please choose other dates.`);
+                return;
+              }
               setCheckIn(nextIn);
               setError("");
               if (nightsThroughLastNight(nextIn, lastNight) < 1) {
@@ -162,7 +168,12 @@ export default function BookingWidget({ suite }: { suite: SuiteProduct }) {
             value={lastNight}
             min={checkIn}
             onChange={(event) => {
-              setLastNight(event.target.value || checkIn);
+              const nextLast = event.target.value || checkIn;
+              if (closedRangeFor(nextLast, closedRanges)) {
+                setError(`We are closed on ${formatClosedNight(nextLast)}. Please choose other dates.`);
+                return;
+              }
+              setLastNight(nextLast);
               setError("");
             }}
           />
