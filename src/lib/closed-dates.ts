@@ -20,9 +20,19 @@ export const CODE_CLOSED_RANGES: ClosedRange[] = [
   { start: "2026-12-22", end: "2026-12-23", reason: "Closed — not available" },
 ];
 
-/** Code blocks plus database blocks. The same night twice is harmless. */
+/** Code blocks plus database blocks. Each range appears once; the code block wins. */
 export function withCodeClosedRanges(ranges: ClosedRange[]): ClosedRange[] {
-  return [...CODE_CLOSED_RANGES, ...ranges];
+  const merged: ClosedRange[] = [];
+  const seen = new Set<string>();
+
+  for (const range of [...CODE_CLOSED_RANGES, ...ranges]) {
+    const key = `${range.start}|${range.end}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(range);
+  }
+
+  return merged;
 }
 
 export function closedRangeFor(night: string, ranges: ClosedRange[]): ClosedRange | null {
