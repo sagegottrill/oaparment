@@ -19,7 +19,7 @@ export default function AdminBlockedDatesPage() {
   const [pending, startTransition] = useTransition();
   const [startDate, setStartDate] = useState(today());
   const [endDate, setEndDate] = useState(today());
-  const [reason, setReason] = useState("Closed for bookings");
+  const [reason, setReason] = useState("Fully booked");
 
   async function fetchRows() {
     const supabase = createClient();
@@ -122,7 +122,7 @@ export default function AdminBlockedDatesPage() {
               className="input input-compact"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="Closed for bookings"
+              placeholder="Fully booked"
             />
           </label>
           <button

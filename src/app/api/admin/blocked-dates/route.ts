@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
   const startDate = (body.startDate ?? "").trim();
   const endDate = (body.endDate ?? "").trim() || startDate;
-  const reason = (body.reason ?? "").trim() || "Closed for bookings";
+  const reason = (body.reason ?? "").trim() || "Fully booked";
 
   if (!DATE_PATTERN.test(startDate) || !DATE_PATTERN.test(endDate)) {
     return NextResponse.json({ error: "Pick a valid first and last night." }, { status: 400 });

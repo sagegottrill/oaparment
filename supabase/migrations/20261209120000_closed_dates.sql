@@ -6,7 +6,7 @@ create table if not exists public.closed_dates (
   id uuid primary key default gen_random_uuid(),
   start_date date not null,
   end_date date not null,
-  reason text not null default 'Closed for bookings',
+  reason text not null default 'Fully booked',
   created_at timestamptz not null default now(),
   constraint closed_dates_range check (end_date >= start_date)
 );
@@ -24,7 +24,7 @@ create policy "closed dates public read" on public.closed_dates
 
 -- Oapartment asked to lock 22–23 December 2026 off the calendar.
 insert into public.closed_dates (start_date, end_date, reason)
-select date '2026-12-22', date '2026-12-23', 'Closed for bookings'
+select date '2026-12-22', date '2026-12-23', 'Fully booked'
 where not exists (
   select 1 from public.closed_dates
   where start_date = date '2026-12-22' and end_date = date '2026-12-23'
