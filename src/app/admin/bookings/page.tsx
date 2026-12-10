@@ -34,7 +34,9 @@ export default function AdminBookingsPage() {
   }
 
   useEffect(() => {
-    void load();
+    void (async () => {
+      await load();
+    })();
   }, []);
 
   function updateStatus(id: string, status: Booking["status"]) {

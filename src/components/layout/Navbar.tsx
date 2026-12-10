@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BOOK_NOW_HREF } from "@/lib/booking";
 import { createClient } from "@/lib/supabase/client";
@@ -20,13 +19,8 @@ const links = [
 ];
 
 export default function Navbar() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -80,15 +74,23 @@ export default function Navbar() {
 
         <nav className={open ? "site-nav open" : "site-nav"}>
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="nav-link">
+            <Link key={link.href} href={link.href} className="nav-link" onClick={() => setOpen(false)}>
               {link.label}
             </Link>
           ))}
           <div className="nav-actions">
-            <Link href={signedIn ? "/my-account" : "/login"} className="btn btn-outline nav-btn">
+            <Link
+              href={signedIn ? "/my-account" : "/login"}
+              className="btn btn-outline nav-btn"
+              onClick={() => setOpen(false)}
+            >
               {signedIn ? "My account" : "Sign in"}
             </Link>
-            <Link href={BOOK_NOW_HREF} className="btn btn-primary nav-btn nav-book-desktop">
+            <Link
+              href={BOOK_NOW_HREF}
+              className="btn btn-primary nav-btn nav-book-desktop"
+              onClick={() => setOpen(false)}
+            >
               Book Now
             </Link>
           </div>

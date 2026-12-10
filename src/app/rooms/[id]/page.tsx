@@ -24,5 +24,5 @@ export default async function RoomDetailsPage({ params }: { params: Promise<{ id
   const suite = getSuite(id);
   if (!suite) notFound();
   const bookable = await isSuiteBookable(suite.id);
-  return <SuiteProductView suite={suite} bookable={bookable} />;
+  return <SuiteProductView key={suite.id} suite={suite} bookable={bookable} />;
 }

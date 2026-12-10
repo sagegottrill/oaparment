@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Booking } from "@/lib/supabase/types";
@@ -14,6 +15,7 @@ function statusLabel(status: string, payment: string) {
 }
 
 export default function MyAccountPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -24,41 +26,48 @@ export default function MyAccountPage() {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
-  async function load() {
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      window.location.href = "/login?next=/my-account";
-      return;
-    }
-
-    setEmail(user.email ?? "");
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("full_name, phone, role")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    setFullName(profile?.full_name ?? "");
-    setPhone(profile?.phone ?? "");
-    setRole(profile?.role ?? "guest");
-
-    const { data } = await supabase
-      .from("bookings")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
-
-    setBookings(data ?? []);
-    setLoading(false);
-  }
-
   useEffect(() => {
-    void load();
-  }, []);
+    let active = true;
+
+    void (async () => {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!active) return;
+      if (!user) {
+        router.replace("/login?next=/my-account");
+        return;
+      }
+
+      setEmail(user.email ?? "");
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name, phone, role")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!active) return;
+      setFullName(profile?.full_name ?? "");
+      setPhone(profile?.phone ?? "");
+      setRole(profile?.role ?? "guest");
+
+      const { data } = await supabase
+        .from("bookings")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (!active) return;
+      setBookings(data ?? []);
+      setLoading(false);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

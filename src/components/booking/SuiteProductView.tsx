@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import BookingPanel from "@/components/booking/BookingPanel";
 import SuiteTabs from "@/components/booking/SuiteTabs";
 import { formatNaira, suites, type SuiteProduct } from "@/lib/suites";
@@ -16,10 +16,6 @@ export default function SuiteProductView({
   const [activeImage, setActiveImage] = useState(suite.images[0] ?? "");
   const [showMobileBook, setShowMobileBook] = useState(false);
   const thumbs = suite.images.slice(0, 6);
-
-  useEffect(() => {
-    setActiveImage(suite.images[0] ?? "");
-  }, [suite.id, suite.images]);
 
   return (
     <main className="suite-page">

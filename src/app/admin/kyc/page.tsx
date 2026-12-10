@@ -43,7 +43,9 @@ export default function AdminKycPage() {
   }, []);
 
   useEffect(() => {
-    void load();
+    void (async () => {
+      await load();
+    })();
   }, [load]);
 
   const counts = useMemo(

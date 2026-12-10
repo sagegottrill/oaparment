@@ -32,7 +32,9 @@ export default function AdminRoomsPage() {
   }
 
   useEffect(() => {
-    void load();
+    void (async () => {
+      await load();
+    })();
   }, []);
 
   function saveRoom(id: string, active?: boolean) {
