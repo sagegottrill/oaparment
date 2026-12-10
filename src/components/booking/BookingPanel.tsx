@@ -13,13 +13,8 @@ import {
   suites,
   type SuiteProduct,
 } from "@/lib/suites";
-import {
-  closedNightsForStay,
-  closedRangeFor,
-  closedStayMessage,
-  formatClosedNight,
-  type ClosedRange,
-} from "@/lib/closed-dates";
+import { closedNightsForStay, closedStayMessage, type ClosedRange } from "@/lib/closed-dates";
+import DatePicker from "@/components/booking/DatePicker";
 
 type SuiteChoice = "unit-a" | "unit-b" | "both";
 
@@ -295,53 +290,37 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
           <div className="booking-panel-grid">
             <div className="booking-panel-controls">
               <div className="booking-date-grid">
-                <label className="booking-date-card">
-                  <span>Check in</span>
-                  <strong>{formatLongDate(checkIn)}</strong>
-                  <input
-                    className="booking-date-native"
-                    type="date"
-                    value={checkIn}
-                    min={today}
-                    aria-label="Check-in date"
-                    onChange={(event) => {
-                      const nextIn = event.target.value || today;
-                      if (closedRangeFor(nextIn, closedRanges)) {
-                        setError(`We are closed on ${formatClosedNight(nextIn)}. Please choose other dates.`);
-                        return;
-                      }
-                      setCheckIn(nextIn);
-                      setError("");
-                      if (nightsThroughLastNight(nextIn, lastNight) < 1) setLastNight(nextIn);
-                    }}
-                  />
-                </label>
+                <DatePicker
+                  variant="card"
+                  label="Check in"
+                  value={checkIn}
+                  min={today}
+                  closedRanges={closedRanges}
+                  ariaLabel="Check-in date"
+                  onChange={(nextIn) => {
+                    setCheckIn(nextIn);
+                    setError("");
+                    if (nightsThroughLastNight(nextIn, lastNight) < 1) setLastNight(nextIn);
+                  }}
+                />
 
                 <div className="booking-nights-badge" aria-live="polite">
                   <strong>{Math.max(nights, 1)}</strong>
                   <span>{Math.max(nights, 1) === 1 ? "night" : "nights"}</span>
                 </div>
 
-                <label className="booking-date-card">
-                  <span>Last night</span>
-                  <strong>{formatLongDate(lastNight)}</strong>
-                  <input
-                    className="booking-date-native"
-                    type="date"
-                    value={lastNight}
-                    min={checkIn}
-                    aria-label="Last night in the suite"
-                    onChange={(event) => {
-                      const nextLast = event.target.value || checkIn;
-                      if (closedRangeFor(nextLast, closedRanges)) {
-                        setError(`We are closed on ${formatClosedNight(nextLast)}. Please choose other dates.`);
-                        return;
-                      }
-                      setLastNight(nextLast);
-                      setError("");
-                    }}
-                  />
-                </label>
+                <DatePicker
+                  variant="card"
+                  label="Last night"
+                  value={lastNight}
+                  min={checkIn}
+                  closedRanges={closedRanges}
+                  ariaLabel="Last night in the suite"
+                  onChange={(nextLast) => {
+                    setLastNight(nextLast);
+                    setError("");
+                  }}
+                />
               </div>
 
               {closedMessage ? <p className="form-error">{closedMessage}</p> : null}

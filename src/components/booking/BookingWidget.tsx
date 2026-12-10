@@ -10,13 +10,8 @@ import {
   nightsThroughLastNight,
   type SuiteProduct,
 } from "@/lib/suites";
-import {
-  closedNightsForStay,
-  closedRangeFor,
-  closedStayMessage,
-  formatClosedNight,
-  type ClosedRange,
-} from "@/lib/closed-dates";
+import { closedNightsForStay, closedStayMessage, type ClosedRange } from "@/lib/closed-dates";
+import DatePicker from "@/components/booking/DatePicker";
 
 function toInputDate(date: Date) {
   const year = date.getFullYear();
@@ -135,49 +130,37 @@ export default function BookingWidget({ suite }: { suite: SuiteProduct }) {
       </div>
 
       <div className="booking-dates-stack">
-        <label className="booking-date-field">
-          <span>Check in</span>
-          <input
-            type="date"
-            className="booking-date-input"
-            value={checkIn}
-            min={today}
-            onChange={(event) => {
-              const nextIn = event.target.value || today;
-              if (closedRangeFor(nextIn, closedRanges)) {
-                setError(`We are closed on ${formatClosedNight(nextIn)}. Please choose other dates.`);
-                return;
-              }
-              setCheckIn(nextIn);
-              setError("");
-              if (nightsThroughLastNight(nextIn, lastNight) < 1) {
-                setLastNight(nextIn);
-              }
-            }}
-          />
-        </label>
+        <DatePicker
+          variant="field"
+          label="Check in"
+          value={checkIn}
+          min={today}
+          closedRanges={closedRanges}
+          ariaLabel="Check-in date"
+          onChange={(nextIn) => {
+            setCheckIn(nextIn);
+            setError("");
+            if (nightsThroughLastNight(nextIn, lastNight) < 1) {
+              setLastNight(nextIn);
+            }
+          }}
+        />
         <div className="booking-nights-pill" aria-live="polite">
           <strong>{Math.max(nights, 1)}</strong>
           <span>{Math.max(nights, 1) === 1 ? "night" : "nights"}</span>
         </div>
-        <label className="booking-date-field">
-          <span>Last night</span>
-          <input
-            type="date"
-            className="booking-date-input"
-            value={lastNight}
-            min={checkIn}
-            onChange={(event) => {
-              const nextLast = event.target.value || checkIn;
-              if (closedRangeFor(nextLast, closedRanges)) {
-                setError(`We are closed on ${formatClosedNight(nextLast)}. Please choose other dates.`);
-                return;
-              }
-              setLastNight(nextLast);
-              setError("");
-            }}
-          />
-        </label>
+        <DatePicker
+          variant="field"
+          label="Last night"
+          value={lastNight}
+          min={checkIn}
+          closedRanges={closedRanges}
+          ariaLabel="Last night in the suite"
+          onChange={(nextLast) => {
+            setLastNight(nextLast);
+            setError("");
+          }}
+        />
       </div>
 
       {closedMessage ? <p className="form-error">{closedMessage}</p> : null}
