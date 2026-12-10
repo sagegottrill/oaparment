@@ -439,7 +439,12 @@ export default function BookingPanel({ initialSuite, embedded = false }: Booking
 
               {error ? <p className="form-error">{error}</p> : null}
 
-              <button type="button" className="btn btn-primary booking-cta" onClick={continueToCheckout}>
+              <button
+                type="button"
+                className={canContinue ? "btn btn-primary booking-cta" : "btn btn-primary booking-cta is-disabled"}
+                aria-disabled={!canContinue}
+                onClick={continueToCheckout}
+              >
                 Continue to secure checkout
               </button>
               <p className="booking-summary-note">Pay with Flutterwave · WhatsApp support available</p>
