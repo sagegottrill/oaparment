@@ -89,6 +89,16 @@ export default function Footer() {
         <p style={{ color: "rgba(255,255,255,0.65)" }}>
           &copy; {new Date().getFullYear()} The O&apos; Apartments — All rights reserved
         </p>
+        <p style={{ color: "rgba(255,255,255,0.65)", marginTop: "0.5rem", fontSize: "0.8125rem" }}>
+          Built by{" "}
+          <a
+            href="https://www.orivonedge.com/"
+            rel="noopener"
+            style={{ color: "rgba(255,255,255,0.85)", textDecoration: "underline", textUnderlineOffset: "2px" }}
+          >
+            Orivon Edge
+          </a>
+        </p>
       </div>
     </footer>
   );

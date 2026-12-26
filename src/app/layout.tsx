@@ -27,6 +27,22 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "The O' Apartments",
+              url: "https://oapartment.com/",
+              creator: {
+                "@type": "Organization",
+                name: "ORIVON EDGE LTD",
+                url: "https://www.orivonedge.com/",
+              },
+            }),
+          }}
+        />
         <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
