@@ -90,6 +90,13 @@ export default function Footer() {
           &copy; {new Date().getFullYear()} The O&apos; Apartments — All rights reserved
         </p>
         <p style={{ color: "rgba(255,255,255,0.65)", marginTop: "0.5rem", fontSize: "0.8125rem" }}>
+          More from Orivon Edge:{" "}
+          <a href="https://getcarcelerate.com" rel="noopener" style={{ color: "rgba(255,255,255,0.85)", textDecoration: "underline", textUnderlineOffset: "2px" }}>CarCelerate</a>{" · "}
+          <a href="https://dima.africa" rel="noopener" style={{ color: "rgba(255,255,255,0.85)", textDecoration: "underline", textUnderlineOffset: "2px" }}>DIMA</a>{" · "}
+          <a href="https://www.ndeputa.com" rel="noopener" style={{ color: "rgba(255,255,255,0.85)", textDecoration: "underline", textUnderlineOffset: "2px" }}>Ndepụta</a>{" · "}
+          <a href="https://www.orivonedge.com/projects" rel="noopener" style={{ color: "rgba(255,255,255,0.85)", textDecoration: "underline", textUnderlineOffset: "2px" }}>All projects</a>
+        </p>
+        <p style={{ color: "rgba(255,255,255,0.65)", marginTop: "0.5rem", fontSize: "0.8125rem" }}>
           Built by{" "}
           <a
             href="https://www.orivonedge.com/"
